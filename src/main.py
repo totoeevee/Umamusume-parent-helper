@@ -1,48 +1,67 @@
 import json
 
 path = input("Enter your veterans.json file path here: ")
-style = None
+skills = None
 
 frontRunner = {
-    "Dodging Danger": 2012601,
-    "Prudent Positioning": 2004501,
-    "Ignited Spirit WIT": 2100501,
-    "Groundwork": 2016001,
-    "Racing Spirit: Stamina": 2101001
+    "Dodging Danger": 201260,
+    "Prudent Positioning": 200450,
+    "Ignited Spirit WIT": 210050,
+    "Groundwork": 201600,
+    "Racing Spirit: Stamina": 210090
 }
 
 paceChaser = {
-    "Groundwork": 2016001,
-    "Uma Stan": 2015901,
-    "Nimble Navigator": 2004901,
-    "Racing Spirit: Stamina": 2101001,
-    "Racing Spirit: Power": 2101101
+    "Groundwork": 201600,
+    "Uma Stan": 201590,
+    "Nimble Navigator": 200490,
+    "Racing Spirit: Stamina": 210090,
+    "Racing Spirit: Power": 210100
 }
+
 lateSurger = {
-    "Uma Stan": 2015901,
-    "Nimble Navigator": 2004901,
-    "Pedal to the Metal": 2024501,
-    "Racing Spirit: Stamina": 2101001,
-    "Racing Spirit: Power": 2101101
+    "Uma Stan": 201590,
+    "Nimble Navigator": 200490,
+    "Pedal to the Metal": 202450,
+    "Racing Spirit: Stamina": 210090,
+    "Racing Spirit: Power": 210100
 }
+
 endCloser = {
-    "Uma Stan": 2015901,
-    "Nimble Navigator": 2004901,
-    "Straightaway Spurt": 2006401,
-    "Racing Spirit: Stamina": 2101001,
-    "Racing Spirit: Power": 2101101
+    "Uma Stan": 201590,
+    "Nimble Navigator": 200490,
+    "Straightaway Spurt": 200640,
+    "Racing Spirit: Stamina": 210090,
+    "Racing Spirit: Power": 210100
 }
 
 generics = {
-    "Uma Stan": 2015901,
-    "Nimble Navigator": 2004901,
-    "Tail Held High": 2016101,
-    "Slipstream": 2016501,
-    "Ramp Up": 2004601,
-    "Playtime's Over": 2016601,
-    "Racing Spirit: Stamina": 2101001,
-    "Racing Spirit: Power": 2101101
+    "Uma Stan": 201590,
+    "Nimble Navigator": 200490,
+    "Tail Held High": 201610,
+    "Slipstream": 201650,
+    "Ramp Up": 200460,
+    "Playtime's Over": 201660,
+    "Racing Spirit: Stamina": 210090,
+    "Racing Spirit: Power": 210100
 }
+
+def findSkillInstances(veteran, skills):
+    instances = {}
+    factors = [veteran["factor_info_array"]]
+    for parent in veteran["succession_chara_array"]:
+        if parent["position_id"] in [10, 20]:
+            factors.append(parent["factor_info_array"])
+
+    for skill, factorId in skills.items():
+        count = 0
+        for factor in factors:
+            for skill_info in factor:
+                if skill_info["factor_id"] // 10 == factorId:
+                    count += 1
+        instances[skill] = count
+    return instances
+    
 
 try:
     with open(path, "r") as file:
@@ -64,19 +83,19 @@ while True:
     print("7. Exit")
     choice = input("Enter your choice (1-7): ")
     if choice == "1":
-        style = frontRunner
+        skills = frontRunner
         break
     elif choice == "2":
-        style = paceChaser
+        skills = paceChaser
         break
     elif choice == "3":
-        style = lateSurger
+        skills = lateSurger
         break
     elif choice == "4":
-        style = endCloser
+        skills = endCloser
         break
     elif choice == "5":
-        style = generics
+        skills = generics
         break
     elif choice == "6":
         print("Creating your own style is not implemented yet.")
@@ -86,5 +105,26 @@ while True:
     else:
         print("Invalid choice. Please try again.")
 
+topveteran = {
+    "UmaID": None,
+    "UmaRating": 0,
+    "CreateTime": None,
+    "SkillInstances": None,
+    "TotalInstances": 0
+}
+for veteran in veterans:
+    skillInstances = findSkillInstances(veteran, skills)
+    totalInstances = sum(skillInstances.values())
+    if totalInstances > topveteran["TotalInstances"]:
+        topveteran["UmaID"] = veteran["trained_chara_id"]
+        topveteran["UmaRating"] = veteran["rank_score"]
+        topveteran["CreateTime"] = veteran["create_time"]
+        topveteran["SkillInstances"] = skillInstances
+        topveteran["TotalInstances"] = totalInstances
 
-    
+print("\nTop Veteran:")
+print("Uma ID:", topveteran["UmaID"])
+print("Uma Rating:", topveteran["UmaRating"])
+print("Create Time:", topveteran["CreateTime"]) 
+print("Skill Instances:", topveteran["SkillInstances"])
+print("Total Instances:", topveteran["TotalInstances"])
