@@ -33,6 +33,17 @@ endCloser = {
     "Racing Spirit: Power": 2101101
 }
 
+generics = {
+    "Uma Stan": 2015901,
+    "Nimble Navigator": 2004901,
+    "Tail Held High": 2016101,
+    "Slipstream": 2016501,
+    "Ramp Up": 2004601,
+    "Playtime's Over": 2016601,
+    "Racing Spirit: Stamina": 2101001,
+    "Racing Spirit: Power": 2101101
+}
+
 try:
     with open(path, "r") as file:
         veterans = json.load(file)
@@ -65,7 +76,7 @@ while True:
         style = endCloser
         break
     elif choice == "5":
-        style = 5
+        style = generics
         break
     elif choice == "6":
         print("Creating your own style is not implemented yet.")
