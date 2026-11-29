@@ -64,6 +64,14 @@ def findSkillInstances(veteran, skills):
         instances[skill] = starLevels
     return instances
 
+def calculateBasePercentages(skillInstances):
+    baseRates = {0: 0.0, 1: 0.03, 2: 0.06, 3: 0.09}
+    basePercentages = {}
+    for skill, stars in skillInstances.items():
+        percentages = [baseRates[star] for star in stars]
+        basePercentages[skill] = percentages
+    return basePercentages  
+
 
 basePath = Path(__file__).parent
 
@@ -73,9 +81,14 @@ try:
 except:
     print("Error loading file. Please check the path and try again.")
     exit()
-
-with open(basePath / "data" / "umas_global.json", "r", encoding="utf-8") as file:
-    character_data = json.load(file)
+try:
+    with open(basePath / "data" / "umas_global.json", "r", encoding="utf-8") as file:
+        character_data = json.load(file)
+    with open(basePath / "data" / "factors.json", "r", encoding="utf-8") as file:
+        factor_data = json.load(file)
+except:
+    print("Error loading data directory.")
+    exit()
 
 print("Successfully loaded", len(veterans), "veterans!\n")
 
@@ -117,16 +130,19 @@ topveteran = {
     "UmaRating": 0,
     "CreateTime": None,
     "SkillInstances": None,
+    "BasePercentages": None,
     "TotalInstances": 0
 }
 for veteran in veterans:
     skillInstances = findSkillInstances(veteran, skills)
+    basePercentages = calculateBasePercentages(skillInstances)
     totalInstances = sum(sum(1 for star in levels if star != 0) for levels in skillInstances.values())
     if totalInstances > topveteran["TotalInstances"]:
         topveteran["UmaID"] = veteran["card_id"]
         topveteran["UmaRating"] = veteran["rank_score"]
         topveteran["CreateTime"] = veteran["create_time"]
         topveteran["SkillInstances"] = skillInstances
+        topveteran["BasePercentages"] = basePercentages
         topveteran["TotalInstances"] = totalInstances
 
 outfitId = topveteran["UmaID"]
@@ -136,4 +152,5 @@ print("Uma Name: %s (%s)" % (character_data[str(umaId)]["name"][1], character_da
 print("Uma Rating:", topveteran["UmaRating"])
 print("Create Time:", topveteran["CreateTime"]) 
 print("Skill Instances:", topveteran["SkillInstances"])
+print("Base Percentages:", topveteran["BasePercentages"])
 print("Total Instances:", topveteran["TotalInstances"])
