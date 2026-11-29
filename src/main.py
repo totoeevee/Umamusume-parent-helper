@@ -1,9 +1,6 @@
 import json
 from pathlib import Path
 
-path = input("Enter your veterans.json file path here: ")
-skills = None
-
 frontRunner = {
     "Dodging Danger": 201260,
     "Prudent Positioning": 200450,
@@ -46,6 +43,9 @@ generics = {
     "Racing Spirit: Stamina": 210090,
     "Racing Spirit: Power": 210100
 }
+#Preset skills list, has the 5 most desirable skills for a style and their in game factor id. 
+#Generics has 8 skills, being the 8 most generally applicable skill for most styles.
+
 
 def findSkillInstances(veteran, skills):
     instances = {}
@@ -62,7 +62,8 @@ def findSkillInstances(veteran, skills):
                     starLevels[i] = skill_info["factor_id"]%10
                     break
         instances[skill] = starLevels
-    return instances
+    return instances 
+#Loops through each veteran and their 2 parents, looking for specific factors in the skills list, and returns an array of star counts
 
 def calculateBasePercentages(skillInstances):
     baseRates = {0: 0.0, 1: 0.03, 2: 0.06, 3: 0.09}
@@ -71,9 +72,11 @@ def calculateBasePercentages(skillInstances):
         percentages = [baseRates[star] for star in stars]
         basePercentages[skill] = percentages
     return basePercentages  
+#Converts the starcount of each factor into the game's listed base percentage
 
 def calculateAffinity(veteran):
-    return [0, 0, 0]
+    return [0, 0, 0] 
+#Placeholder for future affinity calculations, for now the program only uses base probabilities(0 affinity)
 
 def calculateInheritanceProbability(basePercentages, affinities):
     inheritanceRates = {}
@@ -90,6 +93,7 @@ def calculateInheritanceProbability(basePercentages, affinities):
         runMissChance = skillChance**2
         totalChances *= 1-runMissChance
     return totalChances
+#Uses basic statistics to find the chance of inheriting every skill with this one parent, useful for comparing parent strength
 
 def calculatePassDownProbability(instances):
     totalPassDownChance = 1.0
@@ -98,6 +102,10 @@ def calculatePassDownProbability(instances):
         passDownChance = 0.2 * 1.1**factorCount
         totalPassDownChance *= passDownChance
     return totalPassDownChance
+#Uses the formula of 0.2 x 1.1^instances formula given by the game to calculate pass down probability
+
+path = input("Enter your veterans.json file path here: ")
+skills = None
 
 basePath = Path(__file__).parent
 
