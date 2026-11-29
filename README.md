@@ -8,4 +8,4 @@ MVP scope:
 The MVP will be able to read and parse a json, and also determine the most optimal veterans for a preset list of skills based on each style. 
 
 Future plans:
-Later, this project will allow for user-selected skills instead of presets, and be able to read directly from the game instead of relying on Hachimi.
+Later, this project will allow for user-selected skills instead of presets.
