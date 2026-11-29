@@ -152,7 +152,7 @@ while True:
         skills = generics
         break
     elif choice == "6":
-        print("Creating your own style is not implemented yet.")
+        print("Creating your own skill list is not implemented yet.")
     elif choice == "7":
         print("Exiting the program.")
         exit()
@@ -189,7 +189,7 @@ for veteran in veterans:
         topveteran["TotalPassDownChance"] = totalPassDownChance
         topveteran["TotalChance"] = totalChance
 outfitId = topveteran["UmaID"]
-umaId = outfitId // 100
+umaId = outfitId // 100 #Umas in the database have their uma id, and then a 2 digit number(usually 01 to 03) afterward to denote their outfit
 for entry in characterData:
     if entry["charaId"] == umaId and entry["cardId"] == outfitId:
         uma_name = entry["charaName"]
