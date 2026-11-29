@@ -72,6 +72,26 @@ def calculateBasePercentages(skillInstances):
         basePercentages[skill] = percentages
     return basePercentages  
 
+def calculateAffinity(veteran):
+    return [0, 0, 0]
+
+def calculateInheritanceProbability(basePercentages, affinities):
+    inheritanceRates = {}
+    totalChances = 1.0
+    for skill, chances in basePercentages.items():
+        skillChance = 1.0
+        for i, base in enumerate(chances):
+            multiplier = 1.0
+            if (i>0):
+                multiplier = 0.5
+            affinity = affinities[i]*multiplier
+            missChance = 1.0 - (base * (1.0 + affinity/100.0))
+            skillChance *= missChance
+        runMissChance = skillChance**2
+        totalChances *= 1-runMissChance
+    return totalChances
+
+    
 
 basePath = Path(__file__).parent
 
@@ -82,10 +102,10 @@ except:
     print("Error loading file. Please check the path and try again.")
     exit()
 try:
-    with open(basePath / "data" / "umas_global.json", "r", encoding="utf-8") as file:
-        character_data = json.load(file)
+    with open(basePath / "data" / "TerumiCharacterData.json", "r", encoding="utf-8") as file:
+        characterData = json.load(file)
     with open(basePath / "data" / "factors.json", "r", encoding="utf-8") as file:
-        factor_data = json.load(file)
+        factorData = json.load(file)
 except:
     print("Error loading data directory.")
     exit()
@@ -131,11 +151,14 @@ topveteran = {
     "CreateTime": None,
     "SkillInstances": None,
     "BasePercentages": None,
-    "TotalInstances": 0
+    "TotalInstances": 0,
+    "HitAllChance": 0.0
 }
 for veteran in veterans:
     skillInstances = findSkillInstances(veteran, skills)
     basePercentages = calculateBasePercentages(skillInstances)
+    affinity = calculateAffinity(veteran)
+    hitAllChance = calculateInheritanceProbability(basePercentages, affinity)
     totalInstances = sum(sum(1 for star in levels if star != 0) for levels in skillInstances.values())
     if totalInstances > topveteran["TotalInstances"]:
         topveteran["UmaID"] = veteran["card_id"]
@@ -144,13 +167,19 @@ for veteran in veterans:
         topveteran["SkillInstances"] = skillInstances
         topveteran["BasePercentages"] = basePercentages
         topveteran["TotalInstances"] = totalInstances
-
+        topveteran["HitAllChance"] = hitAllChance
 outfitId = topveteran["UmaID"]
 umaId = outfitId // 100
+for entry in characterData:
+    if entry["charaId"] == umaId and entry["cardId"] == outfitId:
+        uma_name = entry["charaName"]
+        outfit_name = entry["cardTitle"].strip("[]")
+        break
 print("\nTop Veteran:")
-print("Uma Name: %s (%s)" % (character_data[str(umaId)]["name"][1], character_data[str(umaId)]["outfits"][str(outfitId)].strip("[]")))
+print("Uma Name: %s (%s)" % (uma_name, outfit_name))
 print("Uma Rating:", topveteran["UmaRating"])
 print("Create Time:", topveteran["CreateTime"]) 
 print("Skill Instances:", topveteran["SkillInstances"])
 print("Base Percentages:", topveteran["BasePercentages"])
 print("Total Instances:", topveteran["TotalInstances"])
+print("Hit All Chance: %f%%" % (topveteran["HitAllChance"] * 100))
