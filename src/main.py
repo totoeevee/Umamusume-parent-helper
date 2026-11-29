@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 path = input("Enter your veterans.json file path here: ")
 skills = None
@@ -61,7 +62,9 @@ def findSkillInstances(veteran, skills):
                     count += 1
         instances[skill] = count
     return instances
-    
+
+
+basePath = Path(__file__).parent
 
 try:
     with open(path, "r") as file:
@@ -69,6 +72,9 @@ try:
 except:
     print("Error loading file. Please check the path and try again.")
     exit()
+
+with open(basePath / "data" / "umas_global.json", "r", encoding="utf-8") as file:
+    character_data = json.load(file)
 
 print("Successfully loaded", len(veterans), "veterans!\n")
 
@@ -116,14 +122,17 @@ for veteran in veterans:
     skillInstances = findSkillInstances(veteran, skills)
     totalInstances = sum(skillInstances.values())
     if totalInstances > topveteran["TotalInstances"]:
-        topveteran["UmaID"] = veteran["trained_chara_id"]
+        topveteran["UmaID"] = veteran["card_id"]
         topveteran["UmaRating"] = veteran["rank_score"]
         topveteran["CreateTime"] = veteran["create_time"]
         topveteran["SkillInstances"] = skillInstances
         topveteran["TotalInstances"] = totalInstances
 
+outfitId = topveteran["UmaID"]
+umaId = outfitId // 100
 print("\nTop Veteran:")
 print("Uma ID:", topveteran["UmaID"])
+print("Uma Name: %s (%s)" % (character_data[str(umaId)]["name"][1], character_data[str(umaId)]["outfits"][str(outfitId)].strip("[]")))
 print("Uma Rating:", topveteran["UmaRating"])
 print("Create Time:", topveteran["CreateTime"]) 
 print("Skill Instances:", topveteran["SkillInstances"])
