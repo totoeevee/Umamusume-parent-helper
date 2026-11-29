@@ -55,12 +55,12 @@ def findSkillInstances(veteran, skills):
             factors.append(parent["factor_info_array"])
 
     for skill, factorId in skills.items():
-        count = 0
+        starLevels = []
         for factor in factors:
             for skill_info in factor:
                 if skill_info["factor_id"] // 10 == factorId:
-                    count += 1
-        instances[skill] = count
+                    starLevels.append(skill_info["factor_id"]-factorId*10)
+        instances[skill] = starLevels
     return instances
 
 
@@ -120,7 +120,7 @@ topveteran = {
 }
 for veteran in veterans:
     skillInstances = findSkillInstances(veteran, skills)
-    totalInstances = sum(skillInstances.values())
+    totalInstances = sum(len(levels) for levels in skillInstances.values())
     if totalInstances > topveteran["TotalInstances"]:
         topveteran["UmaID"] = veteran["card_id"]
         topveteran["UmaRating"] = veteran["rank_score"]
@@ -131,7 +131,6 @@ for veteran in veterans:
 outfitId = topveteran["UmaID"]
 umaId = outfitId // 100
 print("\nTop Veteran:")
-print("Uma ID:", topveteran["UmaID"])
 print("Uma Name: %s (%s)" % (character_data[str(umaId)]["name"][1], character_data[str(umaId)]["outfits"][str(outfitId)].strip("[]")))
 print("Uma Rating:", topveteran["UmaRating"])
 print("Create Time:", topveteran["CreateTime"]) 
