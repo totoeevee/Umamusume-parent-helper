@@ -91,7 +91,13 @@ def calculateInheritanceProbability(basePercentages, affinities):
         totalChances *= 1-runMissChance
     return totalChances
 
-    
+def calculatePassDownProbability(instances):
+    totalPassDownChance = 1.0
+    for skills, stars in instances.items():
+        factorCount = sum(1 for star in stars if star > 0)
+        passDownChance = 0.2 * 1.1**factorCount
+        totalPassDownChance *= passDownChance
+    return totalPassDownChance
 
 basePath = Path(__file__).parent
 
@@ -152,7 +158,9 @@ topveteran = {
     "SkillInstances": None,
     "BasePercentages": None,
     "TotalInstances": 0,
-    "HitAllChance": 0.0
+    "HitAllChance": 0.0,
+    "TotalPassDownChance": 0.0,
+    "TotalChance": 0.0  
 }
 for veteran in veterans:
     skillInstances = findSkillInstances(veteran, skills)
@@ -160,7 +168,9 @@ for veteran in veterans:
     affinity = calculateAffinity(veteran)
     hitAllChance = calculateInheritanceProbability(basePercentages, affinity)
     totalInstances = sum(sum(1 for star in levels if star != 0) for levels in skillInstances.values())
-    if totalInstances > topveteran["TotalInstances"]:
+    totalPassDownChance = calculatePassDownProbability(skillInstances)
+    totalChance = hitAllChance * totalPassDownChance
+    if totalChance > topveteran["TotalChance"]:
         topveteran["UmaID"] = veteran["card_id"]
         topveteran["UmaRating"] = veteran["rank_score"]
         topveteran["CreateTime"] = veteran["create_time"]
@@ -168,6 +178,8 @@ for veteran in veterans:
         topveteran["BasePercentages"] = basePercentages
         topveteran["TotalInstances"] = totalInstances
         topveteran["HitAllChance"] = hitAllChance
+        topveteran["TotalPassDownChance"] = totalPassDownChance
+        topveteran["TotalChance"] = totalChance
 outfitId = topveteran["UmaID"]
 umaId = outfitId // 100
 for entry in characterData:
@@ -175,11 +187,14 @@ for entry in characterData:
         uma_name = entry["charaName"]
         outfit_name = entry["cardTitle"].strip("[]")
         break
+
 print("\nTop Veteran:")
 print("Uma Name: %s (%s)" % (uma_name, outfit_name))
 print("Uma Rating:", topveteran["UmaRating"])
 print("Create Time:", topveteran["CreateTime"]) 
-print("Skill Instances:", topveteran["SkillInstances"])
-print("Base Percentages:", topveteran["BasePercentages"])
-print("Total Instances:", topveteran["TotalInstances"])
-print("Hit All Chance: %f%%" % (topveteran["HitAllChance"] * 100))
+#print("Skill Instances:", topveteran["SkillInstances"])
+#print("Base Percentages:", topveteran["BasePercentages"])
+#print("Total Instances:", topveteran["TotalInstances"])
+print("Chance to inherit every skill in a run: %f%%" % (topveteran["HitAllChance"] * 100))
+print("Chance to pass down every desired skill: %f%%" % (topveteran["TotalPassDownChance"] * 100))
+print("Probability of inheriting and passing down every desired skill: %f%%" % (topveteran["TotalChance"] * 100))
