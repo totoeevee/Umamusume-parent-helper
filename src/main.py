@@ -156,6 +156,7 @@ def chooseSkillsList():
         else:
             print("No skills found containing that text.")
 #The main framework of the selector. Allows the user to choose skills with a number through the earlier findSkillsContainText function.
+#This solves the problem of needing a GUI to have a skills dropdown without simplifying too much and just listing every skill
 
 path = input("Enter your veterans.json file path here: ")
 skills = None
@@ -163,7 +164,7 @@ skills = None
 basePath = Path(__file__).parent
 
 try:
-    with open(path, "r") as file:
+    with open(path, "r", encoding="utf-8") as file:
         veterans = json.load(file)
 except:
     print("Error loading file. Please check the path and try again.")
@@ -260,6 +261,9 @@ print("Create Time:", topveteran["CreateTime"])
 #print("Skill Instances:", topveteran["SkillInstances"])
 #print("Base Percentages:", topveteran["BasePercentages"])
 #print("Total Instances:", topveteran["TotalInstances"])
+print("Target Skills:")
+for skill in skills:
+    print(skill)
 print("Estimated probability to inherit every skill in a run: %f%%" % (topveteran["HitAllChance"] * 100))
 print("Estimated probability to pass down every desired skill: %f%%" % (topveteran["TotalPassDownChance"] * 100))
 print("Estimated probability of inheriting and passing down every desired skill: %f%%" % (topveteran["TotalChance"] * 100))
