@@ -26,6 +26,8 @@ In terminal, cd to the directory of the clone and run the following command: \
 ```python main.py``` \
 No extra installation is required, as this project only uses default python libraries.
 
+#### Extra note: 
+This program does rely on a user-provided json file that comes from many plugins and apps, such as hachimi or umadump. 
 ## Roadmap: 
 - [x] Make sure the program correctly reads the json file 
 - [x] Implement preset skill lists 
