@@ -104,6 +104,59 @@ def calculatePassDownProbability(instances):
     return totalPassDownChance
 #Uses the formula of 0.2 x 1.1^instances formula given by the game to calculate pass down probability
 
+def findSkillsContainText(text):
+    results = {}
+    for factor in factorData:
+        factorId = factor["id"]
+        factorName = factor["text"]
+        factorType = factor["type"]
+        if factorType == 3 and text.lower() in factorName.lower():
+            results[factorName] = factorId
+    return results
+#Instead of listing every skill, the user will be able to type a string to attempt to find a much smaller list of skills to select.
+
+def chooseSkillsList():
+    skillsList = {}
+    print("Choose skills to add to custom list.")
+    print("Adding a skill twice will remove it, and search an empty string to exit.")
+    while True:
+        text = input("\nType a skill name: ")
+        if (text == ""):
+            return skillsList
+        results = findSkillsContainText(text)
+        if results:
+            resultList = list(results.items())
+            if (len(resultList) == 1):
+                skillId = resultList[0][1]
+                skillName = resultList[0][0]
+                if skillName in skillsList:
+                    del skillsList[skillName]
+                    print("Skill removed: %s" % skillName)
+                else:
+                    skillsList[skillName] = int(skillId)
+                    print("Skill added: %s" % skillName)
+                continue
+            print("Found skills:")
+            for i, (name, id) in enumerate(results.items()):
+                print("  %d: %s" % (i+1, name))
+            selection = input("Enter a number (or nothing to cancel): ")
+            if selection.isdigit() and 1 <= int(selection) <= len(resultList):
+                skillId = resultList[int(selection)-1][1]
+                skillName = resultList[int(selection)-1][0]
+                if skillName in skillsList:
+                    del skillsList[skillName]
+                    print("Skill removed: %s" % skillName)
+                else:
+                    skillsList[skillName] = int(skillId)
+                    print("Skill added: %s" % skillName)
+            elif selection == "":
+                print("Operation cancelled.")
+            else:
+                print("Invalid selection. Returning to search.")
+        else:
+            print("No skills found containing that text.")
+#The main framework of the selector. Allows the user to choose skills with a number through the earlier findSkillsContainText function.
+
 path = input("Enter your veterans.json file path here: ")
 skills = None
 
@@ -152,7 +205,11 @@ while True:
         skills = generics
         break
     elif choice == "6":
-        print("Creating your own skill list is not implemented yet.")
+        skills = chooseSkillsList()
+        if len(skills) == 0:
+            print("No skills selected. Exiting.")
+            exit()
+        break
     elif choice == "7":
         print("Exiting the program.")
         exit()
@@ -203,6 +260,6 @@ print("Create Time:", topveteran["CreateTime"])
 #print("Skill Instances:", topveteran["SkillInstances"])
 #print("Base Percentages:", topveteran["BasePercentages"])
 #print("Total Instances:", topveteran["TotalInstances"])
-print("Chance to inherit every skill in a run: %f%%" % (topveteran["HitAllChance"] * 100))
-print("Chance to pass down every desired skill: %f%%" % (topveteran["TotalPassDownChance"] * 100))
-print("Probability of inheriting and passing down every desired skill: %f%%" % (topveteran["TotalChance"] * 100))
+print("Estimated probability to inherit every skill in a run: %f%%" % (topveteran["HitAllChance"] * 100))
+print("Estimated probability to pass down every desired skill: %f%%" % (topveteran["TotalPassDownChance"] * 100))
+print("Estimated probability of inheriting and passing down every desired skill: %f%%" % (topveteran["TotalChance"] * 100))
