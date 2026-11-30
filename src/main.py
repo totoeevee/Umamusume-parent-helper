@@ -104,6 +104,14 @@ def calculatePassDownProbability(instances):
     return totalPassDownChance
 #Uses the formula of 0.2 x 1.1^instances formula given by the game to calculate pass down probability
 
+def findSkillsContainText(text):
+    results = {}
+    for id, name, type in factorData:
+        if type == 3 and text.lower() in name.lower():
+            results[id] = name
+    return results
+
+
 path = input("Enter your veterans.json file path here: ")
 skills = None
 
@@ -152,7 +160,8 @@ while True:
         skills = generics
         break
     elif choice == "6":
-        print("Creating your own skill list is not implemented yet.")
+        skills = chooseSkillsList()
+        break
     elif choice == "7":
         print("Exiting the program.")
         exit()
@@ -203,6 +212,6 @@ print("Create Time:", topveteran["CreateTime"])
 #print("Skill Instances:", topveteran["SkillInstances"])
 #print("Base Percentages:", topveteran["BasePercentages"])
 #print("Total Instances:", topveteran["TotalInstances"])
-print("Chance to inherit every skill in a run: %f%%" % (topveteran["HitAllChance"] * 100))
-print("Chance to pass down every desired skill: %f%%" % (topveteran["TotalPassDownChance"] * 100))
-print("Probability of inheriting and passing down every desired skill: %f%%" % (topveteran["TotalChance"] * 100))
+print("Chance to inherit every skill in a run: %.2f%%" % (topveteran["HitAllChance"] * 100))
+print("Chance to pass down every desired skill: %.2f%%" % (topveteran["TotalPassDownChance"] * 100))
+print("Probability of inheriting and passing down every desired skill: %.2f%%" % (topveteran["TotalChance"] * 100))
