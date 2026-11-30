@@ -11,7 +11,20 @@ By using Python's native json library, the program will read the player's vetera
 This program will only use Python's base libraries, as data sourcing comes from an external plugin to the game. 
 
 ## Installation: 
+### Step 1: install Python
+Go to https://python.org to install Python if you haven't
+To verify your installation, go to a terminal and run the following command: \
+```python --version```
 
+### Step 2: Clone the repo
+Continue using the terminal and run the following command: \
+```git clone https://github.com/totoeevee/Umamusume-parent-helper``` \
+Alternatively, you can download the repo as a .zip file and extract it.
+
+### Step 3: Run the program
+In terminal, cd to the directory of the clone and run the following command: \
+```python main.py``` \
+No extra installation is required, as this project only uses default python libraries.
 
 ## Roadmap: 
 - [x] Make sure the program correctly reads the json file 
