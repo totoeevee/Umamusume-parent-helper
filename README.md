@@ -19,5 +19,5 @@ This program will only use Python's base libraries, as data sourcing comes from 
 - [x] Ensure number of instances for each skill is accurate to each veteran 
 - [x] Calculate the base chances of inheriting a skill based on star count of each factor 
 - [x] Correctly find the best veteran given the base inherit chances and pass down probability 
-- [ ] Allow for user selected skill lists, in addition to the preset skill lists 
+- [x] Allow for user selected skill lists, in addition to the preset skill lists 
 
